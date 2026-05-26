@@ -8,20 +8,24 @@ export default function AppleIcon() {
     (
       <div
         style={{
-          width: "100%",
-          height: "100%",
-          background: "#0F2A1A",
-          color: "#FAFAF8",
+          width: 180,
+          height: 180,
+          background: "#0F3D24",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "system-ui",
-          fontSize: 100,
-          fontWeight: 800,
-          letterSpacing: -3,
         }}
       >
-        P
+        <svg
+          width="180"
+          height="180"
+          viewBox="0 0 512 512"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g fill="#FAFAF8">
+            <rect x="178" y="100" width="14" height="320" rx="7" />
+            <path d="M192 105 L370 145 L300 178 L370 210 L192 178 Z" />
+            <circle cx="265" cy="410" r="20" />
+          </g>
+        </svg>
       </div>
     ),
     size,

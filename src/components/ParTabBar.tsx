@@ -30,7 +30,9 @@ export function ParTabBar({ current }: { current: TabId | null }) {
         borderTop: `1px solid ${t.hairline}`,
         background: t.bg,
         paddingTop: 8,
-        paddingBottom: 30,
+        // Respect the iOS home indicator: contents sit above the safe-area
+        // inset, the bar's bg extends all the way to the screen bottom.
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)",
         display: "flex",
         justifyContent: "space-around",
         flexShrink: 0,

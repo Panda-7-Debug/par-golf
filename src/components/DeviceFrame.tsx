@@ -19,7 +19,14 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
 
   if (!mounted || !isDesktop) {
     return (
-      <div style={{ position: "fixed", inset: 0, background: "var(--par-bg)" }}>
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          height: "100dvh",
+          background: "var(--par-bg)",
+        }}
+      >
         {children}
       </div>
     );

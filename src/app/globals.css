@@ -41,12 +41,25 @@
 html, body {
   margin: 0;
   padding: 0;
+  height: 100%;
+  width: 100%;
   background: var(--par-bg);
   color: var(--par-text);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-feature-settings: "cv11", "ss03", "tnum";
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+}
+
+/* iOS PWA: standalone mode reports as display-mode standalone.
+   Force the root layer to fill the dynamic viewport so the tab bar lands at
+   the actual bottom of the screen (above the home indicator), not partway up. */
+@media (display-mode: standalone) {
+  html, body {
+    height: 100dvh;
+    height: 100vh; /* fallback for browsers without dvh */
+    height: -webkit-fill-available;
+  }
 }
 
 * {
