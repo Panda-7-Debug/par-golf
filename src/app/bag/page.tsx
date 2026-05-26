@@ -54,6 +54,7 @@ function GripIcon({ size = 18 }: { size?: number }) {
 function BagRow({
   club,
   editing,
+  isLast,
   dragHandleProps,
   dragging,
   onTap,
@@ -61,6 +62,7 @@ function BagRow({
 }: {
   club: Club;
   editing: boolean;
+  isLast?: boolean;
   dragHandleProps?: {
     attributes: React.HTMLAttributes<HTMLDivElement>;
     listeners?: React.DOMAttributes<HTMLDivElement>;
@@ -85,7 +87,7 @@ function BagRow({
         alignItems: "center",
         gap: 12,
         padding: "12px 20px",
-        borderBottom: `1px solid ${t.hairline2}`,
+        borderBottom: isLast ? "none" : `1px solid ${t.hairline2}`,
         color: t.text,
         background: dragging ? t.surface2 : "transparent",
       }}
@@ -222,11 +224,13 @@ function BagRow({
 function SortableBagRow({
   club,
   editing,
+  isLast,
   onTap,
   onDelete,
 }: {
   club: Club;
   editing: boolean;
+  isLast?: boolean;
   onTap: () => void;
   onDelete: () => void;
 }) {
@@ -249,6 +253,7 @@ function SortableBagRow({
       <BagRow
         club={club}
         editing={editing}
+        isLast={isLast}
         dragHandleProps={{ attributes, listeners }}
         dragging={isDragging}
         onTap={onTap}
@@ -385,7 +390,17 @@ export default function BagPage() {
       />
 
       {empty ? (
-        <div style={{ padding: "48px 28px", textAlign: "center" }}>
+        <div
+          style={{
+            marginInline: 16,
+            background: t.surface,
+            border: `1px solid ${t.hairline}`,
+            borderRadius: 14,
+            boxShadow: t.elev,
+            padding: "48px 28px",
+            textAlign: "center",
+          }}
+        >
           <div
             style={{
               width: 64,
@@ -440,74 +455,87 @@ export default function BagPage() {
         </div>
       ) : (
         <div>
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={onDragEnd}
+          <div
+            style={{
+              marginInline: 16,
+              background: t.surface,
+              border: `1px solid ${t.hairline}`,
+              borderRadius: 14,
+              boxShadow: t.elev,
+              overflow: "hidden",
+            }}
           >
-            <SortableContext
-              items={clubs.map((c) => c.id)}
-              strategy={verticalListSortingStrategy}
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={onDragEnd}
             >
-              {clubs.map((c) => (
-                <SortableBagRow
-                  key={c.id}
-                  club={c}
-                  editing={editing}
-                  onTap={() => openEdit(c)}
-                  onDelete={() => deleteClub(c.id)}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
+              <SortableContext
+                items={clubs.map((c) => c.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {clubs.map((c, i) => (
+                  <SortableBagRow
+                    key={c.id}
+                    club={c}
+                    editing={editing}
+                    isLast={i === clubs.length - 1 && editing}
+                    onTap={() => openEdit(c)}
+                    onDelete={() => deleteClub(c.id)}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
+
+            {!editing && (
+              <button
+                onClick={startNewClub}
+                style={{
+                  width: "100%",
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "14px 20px",
+                  color: t.accent,
+                  fontFamily: "inherit",
+                  fontSize: 15,
+                  fontWeight: 600,
+                }}
+              >
+                <div
+                  style={{
+                    width: 22,
+                    height: 22,
+                    borderRadius: 999,
+                    border: `1.5px solid ${t.accent}`,
+                    color: t.accent,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconPlus size={14} strokeWidth={2.4} />
+                </div>
+                Add club
+              </button>
+            )}
+          </div>
 
           {editing && (
             <div
               style={{
-                padding: "10px 20px 0",
-                fontSize: 11,
-                color: t.text3,
+                padding: "12px 20px 0",
+                fontSize: 12,
+                color: t.text2,
+                fontWeight: 500,
                 textAlign: "center",
               }}
             >
               Drag the grip to reorder · hold briefly on touch
             </div>
-          )}
-
-          {!editing && (
-            <button
-              onClick={startNewClub}
-              style={{
-                width: "100%",
-                border: "none",
-                background: "transparent",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                padding: "14px 20px",
-                color: t.accent,
-                fontFamily: "inherit",
-                fontSize: 15,
-                fontWeight: 600,
-              }}
-            >
-              <div
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: 999,
-                  border: `1.5px solid ${t.accent}`,
-                  color: t.accent,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <IconPlus size={14} strokeWidth={2.4} />
-              </div>
-              Add club
-            </button>
           )}
 
           <div style={{ height: 20 }} />
