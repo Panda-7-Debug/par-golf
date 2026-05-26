@@ -43,7 +43,10 @@ export function ParScreen({
       style={{
         position: "absolute",
         inset: 0,
-        background: t.bg,
+        backgroundColor: t.bg,
+        // Subtle accent-tinted glow at the top + a softer one at the bottom.
+        // Reads as "light on a fairway" — picks up whatever accent you choose.
+        backgroundImage: `radial-gradient(120% 70% at 50% -10%, ${t.accentSoft} 0%, transparent 55%), radial-gradient(90% 60% at 50% 110%, ${t.accentSoft} 0%, transparent 55%)`,
         color: t.text,
         overflow: "hidden",
       }}
