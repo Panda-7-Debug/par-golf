@@ -47,21 +47,33 @@ export const PAR_DARK = {
 export type Theme = typeof PAR_LIGHT & {
   accent: string;
   accentSoft: string;
-  accentName: AccentName;
+  accentName: string; // preset key or hex
   themeName: "light" | "dark";
 };
 
+export function resolveAccent(accent: string): { hex: string; soft: string } {
+  const preset = (PAR_ACCENTS as Record<string, (typeof PAR_ACCENTS)["fairway"]>)[
+    accent
+  ];
+  if (preset) return { hex: preset.hex, soft: preset.soft };
+  // Custom hex — derive a soft (~14% alpha) variant via color-mix.
+  return {
+    hex: accent,
+    soft: `color-mix(in srgb, ${accent} 14%, transparent)`,
+  };
+}
+
 export function getTheme(
   themeName: "light" | "dark" = "light",
-  accentName: AccentName = "fairway",
+  accent: string = "fairway",
 ): Theme {
   const base = themeName === "dark" ? PAR_DARK : PAR_LIGHT;
-  const accent = PAR_ACCENTS[accentName] || PAR_ACCENTS.fairway;
+  const { hex, soft } = resolveAccent(accent);
   return {
     ...base,
-    accent: accent.hex,
-    accentSoft: accent.soft,
-    accentName,
+    accent: hex,
+    accentSoft: soft,
+    accentName: accent,
     themeName,
   };
 }

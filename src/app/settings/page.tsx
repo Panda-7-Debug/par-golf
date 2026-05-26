@@ -17,7 +17,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useSettings } from "@/lib/hooks/useSettings";
 import { db } from "@/lib/db";
 import { PAR_ACCENTS } from "@/lib/theme";
-import type { AccentName, Club, Round, Settings, ThemeMode } from "@/types";
+import type { Club, Round, Settings, ThemeMode } from "@/types";
 
 function SettingsRow({
   label,
@@ -83,8 +83,8 @@ function SettingsGroup({
           fontSize: 11,
           textTransform: "uppercase",
           letterSpacing: 0.8,
-          color: t.text3,
-          fontWeight: 600,
+          color: t.text2,
+          fontWeight: 700,
           padding: "0 20px 8px",
         }}
       >
@@ -97,6 +97,7 @@ function SettingsGroup({
           border: `1px solid ${t.hairline}`,
           borderRadius: 14,
           overflow: "hidden",
+          boxShadow: t.elev,
         }}
       >
         {children}
@@ -166,60 +167,112 @@ function AccentPicker({
   current,
   onChange,
 }: {
-  current: AccentName;
-  onChange: (a: AccentName) => void;
+  current: string;
+  onChange: (a: string) => void;
 }) {
   const t = useTheme();
+  const isCustom = !(current in PAR_ACCENTS);
+  const customHex = isCustom && current.startsWith("#") ? current : "#7AB893";
   return (
     <div
       style={{
         padding: "14px 16px",
         display: "flex",
-        gap: 12,
+        gap: 10,
         justifyContent: "space-between",
         alignItems: "center",
       }}
     >
-      {(Object.entries(PAR_ACCENTS) as [AccentName, typeof PAR_ACCENTS.fairway][]).map(
-        ([id, a]) => {
-          const active = id === current;
-          return (
-            <button
-              key={id}
-              onClick={() => onChange(id)}
-              aria-label={a.name}
-              style={{
-                position: "relative",
-                width: 38,
-                height: 38,
-                borderRadius: 999,
-                background: a.hex,
-                border: "none",
-                cursor: "pointer",
-                boxShadow: active
-                  ? `0 0 0 2px ${t.bg}, 0 0 0 4px ${a.hex}`
-                  : "none",
-                padding: 0,
-              }}
-            >
-              {active && (
-                <span
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#fff",
-                  }}
-                >
-                  <IconCheck size={18} strokeWidth={2.6} />
-                </span>
-              )}
-            </button>
-          );
-        },
-      )}
+      {Object.entries(PAR_ACCENTS).map(([id, a]) => {
+        const active = !isCustom && id === current;
+        return (
+          <button
+            key={id}
+            onClick={() => onChange(id)}
+            aria-label={a.name}
+            style={{
+              position: "relative",
+              width: 36,
+              height: 36,
+              borderRadius: 999,
+              background: a.hex,
+              border: "none",
+              cursor: "pointer",
+              boxShadow: active
+                ? `0 0 0 2px ${t.bg}, 0 0 0 4px ${a.hex}`
+                : "none",
+              padding: 0,
+            }}
+          >
+            {active && (
+              <span
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#fff",
+                }}
+              >
+                <IconCheck size={16} strokeWidth={2.6} />
+              </span>
+            )}
+          </button>
+        );
+      })}
+      {/* Custom color — tap the rainbow swatch to open the OS color picker.
+          Once set, the swatch shows the picked color and gets the ring. */}
+      <label
+        aria-label="Custom color"
+        style={{
+          position: "relative",
+          width: 36,
+          height: 36,
+          borderRadius: 999,
+          cursor: "pointer",
+          flexShrink: 0,
+          background: isCustom
+            ? customHex
+            : "conic-gradient(from 0deg, #ff5252, #ffeb3b, #4caf50, #00bcd4, #2196f3, #9c27b0, #ff5252)",
+          boxShadow: isCustom
+            ? `0 0 0 2px ${t.bg}, 0 0 0 4px ${customHex}`
+            : "none",
+          display: "inline-block",
+        }}
+      >
+        <input
+          type="color"
+          value={customHex}
+          onChange={(e) => onChange(e.target.value)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            padding: 0,
+          }}
+        />
+        {isCustom && (
+          <span
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#fff",
+              pointerEvents: "none",
+            }}
+          >
+            <IconCheck size={16} strokeWidth={2.6} />
+          </span>
+        )}
+      </label>
     </div>
   );
 }
@@ -456,8 +509,9 @@ export default function SettingsPage() {
         style={{
           textAlign: "center",
           padding: "8px 20px 36px",
-          fontSize: 11,
-          color: t.text3,
+          fontSize: 12,
+          color: t.text2,
+          fontWeight: 500,
           letterSpacing: 0.2,
         }}
       >

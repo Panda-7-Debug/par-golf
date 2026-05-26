@@ -36,7 +36,11 @@ export type AccentName =
 export interface Settings {
   id: "singleton";
   themeMode: ThemeMode;
-  accent: AccentName;
+  /**
+   * Either an AccentName preset key (e.g. "fairway") or a hex color string
+   * (e.g. "#7AB893") for a custom-picked accent.
+   */
+  accent: string;
   userName: string;
   customBrands: string[];
   // Marks whether the default starter clubs have ever been seeded for this

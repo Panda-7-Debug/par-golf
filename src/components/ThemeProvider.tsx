@@ -2,14 +2,14 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { getTheme, PAR_ACCENTS, resolveTheme, type Theme } from "@/lib/theme";
-import type { AccentName, ThemeMode } from "@/types";
+import { getTheme, resolveAccent, resolveTheme, type Theme } from "@/lib/theme";
+import type { ThemeMode } from "@/types";
 import { useSettings } from "@/lib/hooks/useSettings";
 
 interface ThemeContextValue {
   theme: Theme;
   themeMode: ThemeMode;
-  accent: AccentName;
+  accent: string;
   resolved: "light" | "dark";
 }
 
@@ -39,9 +39,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("theme-dark", resolved === "dark");
-    const a = PAR_ACCENTS[accent];
-    document.documentElement.style.setProperty("--par-accent", a.hex);
-    document.documentElement.style.setProperty("--par-accent-soft", a.soft);
+    const { hex, soft } = resolveAccent(accent);
+    document.documentElement.style.setProperty("--par-accent", hex);
+    document.documentElement.style.setProperty("--par-accent-soft", soft);
     // Meta theme color for status bar
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme.bg);
