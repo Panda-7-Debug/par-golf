@@ -17,6 +17,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useSettings } from "@/lib/hooks/useSettings";
 import { db } from "@/lib/db";
 import { PAR_ACCENTS } from "@/lib/theme";
+import { APP_VERSION } from "@/lib/version";
 import type { Club, Round, Settings, ThemeMode } from "@/types";
 
 function SettingsRow({
@@ -502,7 +503,7 @@ export default function SettingsPage() {
       </SettingsGroup>
 
       <SettingsGroup label="About">
-        <SettingsRow label="Version" value="1.0.0" right={<span />} isLast />
+        <SettingsRow label="Version" value={APP_VERSION} right={<span />} isLast />
       </SettingsGroup>
 
       <div
