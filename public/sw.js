@@ -4,7 +4,7 @@
 //  - Static assets (CSS/JS/images): cache-first.
 // All data lives in IndexedDB so we don't need to sync anything.
 
-const VERSION = "par-v6";
+const VERSION = "par-v7";
 const CORE = ["/", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
