@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --par-bg: #FAFAF8;
+  --par-surface: #FFFFFF;
+  --par-surface2: #F3F2EE;
+  --par-text: #1A1A19;
+  --par-text2: #6F6E6B;
+  --par-text3: #A09F9C;
+  --par-hairline: rgba(0, 0, 0, 0.07);
+  --par-hairline2: rgba(0, 0, 0, 0.04);
+  --par-chip: #F3F2EE;
+  --par-danger: oklch(58% 0.18 25);
+  --par-positive: oklch(55% 0.11 150);
+  --par-scrim: rgba(0, 0, 0, 0.4);
+  --par-elev: 0 1px 2px rgba(0, 0, 0, 0.035), 0 1px 0 rgba(0, 0, 0, 0.02);
+  --par-accent: oklch(58% 0.11 150);
+  --par-accent-soft: oklch(58% 0.11 150 / 0.12);
+  --par-status-pad: env(safe-area-inset-top, 0px);
+  --par-bottom-pad: env(safe-area-inset-bottom, 0px);
+}
+
+.theme-dark {
+  --par-bg: #0E0E0D;
+  --par-surface: #1F1D1A;
+  --par-surface2: #2A2724;
+  --par-text: #F4F3F0;
+  --par-text2: #A8A6A1;
+  --par-text3: #6E6C68;
+  --par-hairline: rgba(255, 255, 255, 0.10);
+  --par-hairline2: rgba(255, 255, 255, 0.06);
+  --par-chip: #2A2724;
+  --par-danger: oklch(65% 0.18 25);
+  --par-positive: oklch(70% 0.12 150);
+  --par-scrim: rgba(0, 0, 0, 0.6);
+  --par-elev: 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--par-bg);
+  color: var(--par-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss03", "tnum";
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Prevent iOS auto-zoom on input focus by ensuring 16px+ font on inputs */
+input, textarea, select, button {
+  font: inherit;
+}
+
+/* Hide scrollbars in the device frame */
+.par-scroll::-webkit-scrollbar { display: none; }
+.par-scroll { scrollbar-width: none; }

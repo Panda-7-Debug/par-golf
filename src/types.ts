@@ -1,0 +1,54 @@
+export type Venue = "outside" | "sim";
+
+export interface Round {
+  id: string;
+  course: string;
+  loc: string;
+  date: string;
+  venue: Venue;
+  pars: number[];
+  holes: number[];
+  score: number;
+  par: number;
+  createdAt: number;
+}
+
+export interface Club {
+  id: string;
+  name: string;
+  brand: string;
+  model: string;
+  loft: number | null;
+  yards: number;
+  shaft: string;
+  order: number;
+}
+
+export type ThemeMode = "light" | "dark" | "system";
+export type AccentName =
+  | "fairway"
+  | "slate"
+  | "stone"
+  | "amber"
+  | "crimson"
+  | "violet";
+
+export interface Settings {
+  id: "singleton";
+  themeMode: ThemeMode;
+  accent: AccentName;
+  userName: string;
+  customBrands: string[];
+}
+
+export interface RoundDraft {
+  id: "add-round";
+  course: string;
+  loc: string;
+  dateIso: string;
+  venue: Venue;
+  pars: number[];
+  scores: (number | null)[];
+  active: number;
+  updatedAt: number;
+}

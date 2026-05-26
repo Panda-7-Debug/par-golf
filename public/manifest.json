@@ -1,0 +1,19 @@
+{
+  "name": "Par — Golf Tracker",
+  "short_name": "Par",
+  "description": "Personal golf tracker. Local-only, no cloud.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFAF8",
+  "theme_color": "#FAFAF8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
