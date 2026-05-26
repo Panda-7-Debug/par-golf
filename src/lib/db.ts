@@ -32,23 +32,32 @@ export function ensureSeed(): Promise<void> {
   if (seedPromise) return seedPromise;
   seedPromise = (async () => {
     const existingSettings = await db.settings.get("singleton");
+
     if (!existingSettings) {
+      // Brand new install: seed starter clubs + write settings with the
+      // clubsSeeded flag so we never auto-seed again on this install.
+      const seeded: Club[] = DEFAULT_CLUBS.map((c, i) => ({
+        ...c,
+        id: `c-seed-${i}`,
+      }));
+      await db.clubs.bulkPut(seeded);
       const defaults: Settings = {
         id: "singleton",
         themeMode: "system",
         accent: "fairway",
         userName: "",
         customBrands: [],
+        clubsSeeded: true,
       };
       await db.settings.put(defaults);
+      return;
     }
-    const clubCount = await db.clubs.count();
-    if (clubCount === 0) {
-      const seeded: Club[] = DEFAULT_CLUBS.map((c, i) => ({
-        ...c,
-        id: `c-seed-${i}`,
-      }));
-      await db.clubs.bulkPut(seeded);
+
+    // Existing install. Migrate: if clubsSeeded is missing it means this
+    // install was created before the flag existed — treat it as already
+    // seeded so deleting every club doesn't bring the defaults back.
+    if (existingSettings.clubsSeeded === undefined) {
+      await db.settings.put({ ...existingSettings, clubsSeeded: true });
     }
   })();
   return seedPromise;

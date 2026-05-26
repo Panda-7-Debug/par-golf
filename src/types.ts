@@ -39,6 +39,10 @@ export interface Settings {
   accent: AccentName;
   userName: string;
   customBrands: string[];
+  // Marks whether the default starter clubs have ever been seeded for this
+  // install. Once true, we never auto-seed again — so deleting every club
+  // and reopening leaves the bag empty instead of resurrecting the defaults.
+  clubsSeeded?: boolean;
 }
 
 export interface RoundDraft {
