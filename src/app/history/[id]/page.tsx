@@ -254,7 +254,24 @@ export default function RoundDetailPage() {
             >
               {round.score}
             </div>
-            <div style={{ marginTop: 2 }}>
+            <div
+              style={{
+                marginTop: 4,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 11,
+                  color: t.text2,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                par {round.par}
+              </span>
               <ParToPar value={round.score - round.par} size={12} />
             </div>
           </div>

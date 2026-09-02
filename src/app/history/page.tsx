@@ -179,7 +179,7 @@ function HistoryRow({
           {round.loc ? ` · ${round.loc}` : ""}
         </div>
       </div>
-      <div style={{ textAlign: "right", minWidth: 64 }}>
+      <div style={{ textAlign: "right", minWidth: 76 }}>
         <div
           style={{
             fontSize: 20,
@@ -191,8 +191,25 @@ function HistoryRow({
         >
           {round.score}
         </div>
-        <div style={{ marginTop: 3 }}>
-          <ParToPar value={toPar} size={12} />
+        <div
+          style={{
+            marginTop: 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            gap: 5,
+          }}
+        >
+          <span
+            style={{
+              fontSize: 11,
+              color: t.text3,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            par {round.par}
+          </span>
+          <ParToPar value={toPar} size={11} />
         </div>
       </div>
       <IconChevronRight size={16} style={{ color: t.text3 }} />
