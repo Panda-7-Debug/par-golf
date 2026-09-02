@@ -45,23 +45,27 @@ function AddRoundInner() {
   const { addRound, updateRound, deleteRound } = useRounds();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Recently-used course + most-recent location for each — so tapping a
-  // suggestion chip auto-fills both. Typing the course by hand doesn't
-  // touch the location field.
+  // Recently-used course + most-recent location + pars for each — so
+  // tapping a suggestion chip auto-fills course, location, AND per-hole
+  // pars from the last time you played there. Typing the course by hand
+  // doesn't touch any of it.
   const recentCourses = useLiveQuery(async () => {
     const rounds = await db.rounds.toArray();
-    const seen = new Map<string, { loc: string; createdAt: number }>();
+    const seen = new Map<
+      string,
+      { loc: string; pars: number[]; createdAt: number }
+    >();
     rounds.forEach((r) => {
       const k = r.course.trim();
       if (!k) return;
       const prev = seen.get(k);
       if (!prev || r.createdAt > prev.createdAt) {
-        seen.set(k, { loc: r.loc, createdAt: r.createdAt });
+        seen.set(k, { loc: r.loc, pars: r.pars, createdAt: r.createdAt });
       }
     });
     return Array.from(seen.entries())
       .sort((a, b) => b[1].createdAt - a[1].createdAt)
-      .map(([course, v]) => ({ course, loc: v.loc }))
+      .map(([course, v]) => ({ course, loc: v.loc, pars: v.pars }))
       .slice(0, 5);
   }, []);
 
@@ -398,13 +402,22 @@ function AddRoundInner() {
               <button
                 key={c.course}
                 onClick={() =>
-                  setDraft((d) => ({
-                    ...d,
-                    course: c.course,
-                    // Only fill loc if we know one and the field is empty —
-                    // don't overwrite anything the user has already typed.
-                    loc: d.loc || c.loc || "",
-                  }))
+                  setDraft((d) => {
+                    // Only overwrite pars if the user hasn't already tweaked
+                    // them from the standard 72-par layout.
+                    const parsUnchanged =
+                      d.pars.length === STANDARD_PARS.length &&
+                      d.pars.every((p, i) => p === STANDARD_PARS[i]);
+                    return {
+                      ...d,
+                      course: c.course,
+                      loc: d.loc || c.loc || "",
+                      pars:
+                        parsUnchanged && c.pars?.length === 18
+                          ? [...c.pars]
+                          : d.pars,
+                    };
+                  })
                 }
                 style={{
                   fontSize: 12,
