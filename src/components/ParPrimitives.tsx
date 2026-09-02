@@ -2,7 +2,6 @@
 
 import type { CSSProperties, ReactNode, MouseEventHandler } from "react";
 import { useTheme } from "@/components/ThemeProvider";
-import { IconMonitor, IconLeaf } from "@/components/icons";
 
 export function ParHeader({
   title,
@@ -191,46 +190,6 @@ export function ParToPar({
       }}
     >
       {text}
-    </span>
-  );
-}
-
-export function VenueBadge({
-  venue,
-  size = "sm",
-  tone = "subtle",
-}: {
-  venue: "outside" | "sim";
-  size?: "xs" | "sm";
-  tone?: "subtle" | "strong";
-}) {
-  const t = useTheme();
-  const label = venue === "sim" ? "Sim" : "Outside";
-  const Icon = venue === "sim" ? IconMonitor : IconLeaf;
-  const small = size === "xs";
-  const strong = tone === "strong";
-  const color = strong ? t.text : t.text2;
-  const bg = strong ? t.surface2 : t.chip;
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: small ? 3 : 4,
-        padding: small ? "2px 6px" : "3px 8px",
-        borderRadius: 999,
-        background: bg,
-        color,
-        fontSize: small ? 9.5 : 10.5,
-        fontWeight: 600,
-        letterSpacing: 0.4,
-        textTransform: "uppercase",
-        lineHeight: 1,
-        fontVariantNumeric: "tabular-nums",
-      }}
-    >
-      <Icon size={small ? 9 : 11} />
-      {label}
     </span>
   );
 }

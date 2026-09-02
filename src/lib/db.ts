@@ -21,6 +21,13 @@ class ParDB extends Dexie {
       settings: "id",
       drafts: "id",
     });
+    // v3: drop the `venue` index (field itself stays on legacy rows).
+    this.version(3).stores({
+      rounds: "id, date, createdAt, course",
+      clubs: "id, order",
+      settings: "id",
+      drafts: "id",
+    });
   }
 }
 

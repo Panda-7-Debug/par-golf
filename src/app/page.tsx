@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ParScreen } from "@/components/ParScreen";
 import {
@@ -9,8 +8,6 @@ import {
   ParCard,
   ParStat,
   ParToPar,
-  VenueBadge,
-  SegmentedControl,
 } from "@/components/ParPrimitives";
 import { IconCog, IconPlus } from "@/components/icons";
 import { ScoreTrend } from "@/components/ScoreTrend";
@@ -19,9 +16,8 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useRounds } from "@/lib/hooks/useRounds";
 import { useSettings } from "@/lib/hooks/useSettings";
 import { useDraft, isDraftMeaningful } from "@/lib/hooks/useDraft";
-import { computeBreakdown, computeStats, venueCounts } from "@/lib/stats";
+import { computeBreakdown, computeStats } from "@/lib/stats";
 import { formatDayDate } from "@/lib/format";
-import type { Venue } from "@/types";
 
 export default function DashboardPage() {
   const t = useTheme();
@@ -29,11 +25,9 @@ export default function DashboardPage() {
   const { rounds } = useRounds();
   const { settings } = useSettings();
   const { draft: inProgress } = useDraft();
-  const [venueFilter, setVenueFilter] = useState<Venue | "all">("all");
 
-  const stats = computeStats(rounds, venueFilter);
-  const counts = venueCounts(rounds);
-  const breakdown = computeBreakdown(rounds, venueFilter);
+  const stats = computeStats(rounds);
+  const breakdown = computeBreakdown(rounds);
   const breakdownItems = [
     { key: "ace", label: "Ace", count: breakdown.ace, score: 1, par: 3 },
     { key: "eagle", label: "Eagle", count: breakdown.eagle, score: 2, par: 4 },
@@ -157,24 +151,15 @@ export default function DashboardPage() {
           >
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                fontSize: 11,
+                textTransform: "uppercase",
+                letterSpacing: 0.6,
+                color: t.text3,
+                fontWeight: 500,
                 marginBottom: 10,
               }}
             >
-              <div
-                style={{
-                  fontSize: 11,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.6,
-                  color: t.text3,
-                  fontWeight: 500,
-                }}
-              >
-                Last round
-              </div>
-              <VenueBadge venue={stats.last.venue} size="xs" />
+              Last round
             </div>
             <div
               style={{
@@ -244,18 +229,6 @@ export default function DashboardPage() {
 
       {rounds.length > 0 && (
         <>
-          <div style={{ padding: "0 20px 12px" }}>
-            <SegmentedControl<Venue | "all">
-              value={venueFilter}
-              onChange={setVenueFilter}
-              items={[
-                { id: "all", label: "All", count: counts.all },
-                { id: "outside", label: "Outside", count: counts.outside },
-                { id: "sim", label: "Sim", count: counts.sim },
-              ]}
-            />
-          </div>
-
           <div style={{ padding: "0 20px 14px" }}>
             <ParCard style={{ padding: 18 }}>
               <div
@@ -277,10 +250,8 @@ export default function DashboardPage() {
                     }}
                   >
                     Average · last {Math.min(stats.recent.length, 5)}
-                    {venueFilter !== "all" &&
-                      ` · ${venueFilter === "sim" ? "sim" : "outside"}`}
                   </div>
-                  {stats.recent.length > 0 ? (
+                  {stats.recent.length > 0 && (
                     <div
                       style={{
                         display: "flex",
@@ -310,12 +281,6 @@ export default function DashboardPage() {
                         Typically {stats.avgToPar >= 0 ? "+" : ""}
                         {stats.avgToPar.toFixed(0)}
                       </span>
-                    </div>
-                  ) : (
-                    <div
-                      style={{ fontSize: 14, color: t.text2, marginTop: 6 }}
-                    >
-                      No {venueFilter} rounds yet
                     </div>
                   )}
                 </div>
@@ -347,11 +312,7 @@ export default function DashboardPage() {
             </ParCard>
             <ParCard style={{ padding: 16 }}>
               <ParStat
-                label={
-                  venueFilter === "all"
-                    ? String(new Date().getFullYear())
-                    : `${venueFilter === "sim" ? "Sim" : "Outside"} · ${new Date().getFullYear()}`
-                }
+                label={String(new Date().getFullYear())}
                 value={stats.yearCount}
                 sub={`${stats.yearCount} round${stats.yearCount === 1 ? "" : "s"}`}
               />
@@ -365,13 +326,7 @@ export default function DashboardPage() {
           >
             <ParCard style={{ padding: 16 }}>
               <ParStat
-                label={`All-time average${
-                  venueFilter === "all"
-                    ? ""
-                    : venueFilter === "sim"
-                      ? " · sim"
-                      : " · outside"
-                }`}
+                label="All-time average"
                 value={
                   stats.allTimeCount > 0
                     ? stats.allTimeAvg.toFixed(1)
@@ -401,11 +356,7 @@ export default function DashboardPage() {
                   justifyContent: "space-between",
                 }}
               >
-                <span>
-                  Scoring breakdown
-                  {venueFilter !== "all" &&
-                    ` · ${venueFilter === "sim" ? "sim" : "outside"}`}
-                </span>
+                <span>Scoring breakdown</span>
                 <span
                   style={{
                     fontSize: 11,

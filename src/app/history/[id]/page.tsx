@@ -4,11 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ParScreen } from "@/components/ParScreen";
-import {
-  ParCard,
-  ParToPar,
-  VenueBadge,
-} from "@/components/ParPrimitives";
+import { ParCard, ParToPar } from "@/components/ParPrimitives";
 import { IconChevronLeft, IconTrash } from "@/components/icons";
 import { ScoreMark } from "@/components/ScoreMark";
 import { useTheme } from "@/components/ThemeProvider";
@@ -126,7 +122,6 @@ export default function RoundDetailPage() {
             marginTop: 6,
           }}
         >
-          <VenueBadge venue={round.venue} />
           <div
             style={{
               fontSize: 13,

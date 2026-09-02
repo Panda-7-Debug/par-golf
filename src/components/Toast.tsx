@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 import { IconCheck } from "@/components/icons";
@@ -12,6 +12,9 @@ const MESSAGES: Record<string, string> = {
   "draft-discarded": "Draft discarded",
 };
 
+const VISIBLE_MS = 5000;
+const REMOVE_MS = 5300;
+
 function ToastInner() {
   const t = useTheme();
   const router = useRouter();
@@ -20,28 +23,53 @@ function ToastInner() {
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Timers held in a ref so the useEffect cleanup below doesn't clear them
+  // when router.replace() strips the toast param and re-runs the effect.
+  const timers = useRef<{ hide?: number; remove?: number }>({});
+  const lastKey = useRef<string | null>(null);
 
   useEffect(() => {
     const key = params.get("toast");
-    const msg = key ? MESSAGES[key] : null;
+    if (!key) return;
+    const msg = MESSAGES[key];
     if (!msg) return;
+    // Dedupe: don't re-show if this exact key was just handled at this path.
+    const stamp = `${pathname}:${key}:${Date.now()}`;
+    if (lastKey.current && lastKey.current.startsWith(`${pathname}:${key}:`)) {
+      return;
+    }
+    lastKey.current = stamp;
+
+    if (timers.current.hide) clearTimeout(timers.current.hide);
+    if (timers.current.remove) clearTimeout(timers.current.remove);
+
     setMessage(msg);
     setMounted(true);
     // Two-frame delay so the transform transition fires from off-screen.
-    requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
-    // Strip the query param immediately so refreshing doesn't re-fire.
-    const cleanUrl = pathname || "/";
-    router.replace(cleanUrl, { scroll: false });
-    const hideT = setTimeout(() => setVisible(false), 2400);
-    const removeT = setTimeout(() => setMounted(false), 2700);
-    return () => {
-      clearTimeout(hideT);
-      clearTimeout(removeT);
-    };
-    // Deliberately only depend on the params instance (rerun when navigation
-    // changes url).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setVisible(true)),
+    );
+    // Strip the query param so refreshing doesn't re-fire.
+    router.replace(pathname || "/", { scroll: false });
+
+    timers.current.hide = window.setTimeout(
+      () => setVisible(false),
+      VISIBLE_MS,
+    );
+    timers.current.remove = window.setTimeout(() => {
+      setMounted(false);
+      setMessage(null);
+      lastKey.current = null;
+    }, REMOVE_MS);
+  }, [params, pathname, router]);
+
+  useEffect(
+    () => () => {
+      if (timers.current.hide) clearTimeout(timers.current.hide);
+      if (timers.current.remove) clearTimeout(timers.current.remove);
+    },
+    [],
+  );
 
   if (!mounted || !message) return null;
 
@@ -73,7 +101,8 @@ function ToastInner() {
           boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
           transform: visible ? "translateY(0)" : "translateY(-32px)",
           opacity: visible ? 1 : 0,
-          transition: "transform 220ms cubic-bezier(.2,.9,.3,1), opacity 220ms ease",
+          transition:
+            "transform 220ms cubic-bezier(.2,.9,.3,1), opacity 220ms ease",
         }}
       >
         <span

@@ -4,11 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ParScreen } from "@/components/ParScreen";
-import {
-  ParCard,
-  ParToPar,
-  SegmentedControl,
-} from "@/components/ParPrimitives";
+import { ParCard, ParToPar } from "@/components/ParPrimitives";
 import { IconCalendar, IconMinus, IconPlus } from "@/components/icons";
 import { ScoreStepper } from "@/components/ScoreStepper";
 import { useTheme } from "@/components/ThemeProvider";
@@ -17,14 +13,13 @@ import { useRounds } from "@/lib/hooks/useRounds";
 import { useDraft, isDraftMeaningful } from "@/lib/hooks/useDraft";
 import { formatDate, todayIso } from "@/lib/format";
 import { IconTrash } from "@/components/icons";
-import type { Round, Venue } from "@/types";
+import type { Round } from "@/types";
 
 interface DraftState {
   editingId: string | null;
   course: string;
   loc: string;
   dateIso: string;
-  venue: Venue;
   pars: number[];
   scores: (number | null)[];
   active: number;
@@ -36,7 +31,6 @@ function makeFreshDraft(): DraftState {
     course: "",
     loc: "",
     dateIso: todayIso(),
-    venue: "outside",
     pars: [...STANDARD_PARS],
     scores: Array(18).fill(null),
     active: 0,
@@ -89,7 +83,6 @@ function AddRoundInner() {
           dateIso: editingRound.date.includes(",")
             ? todayIsoFromDisplay(editingRound.date)
             : editingRound.date,
-          venue: editingRound.venue,
           pars: [...editingRound.pars],
           scores: [...editingRound.holes],
           active: 0,
@@ -107,7 +100,6 @@ function AddRoundInner() {
         course: savedDraft.course,
         loc: savedDraft.loc,
         dateIso: savedDraft.dateIso,
-        venue: savedDraft.venue,
         pars: [...savedDraft.pars],
         scores: [...savedDraft.scores],
         active: savedDraft.active,
@@ -131,7 +123,6 @@ function AddRoundInner() {
         course: draft.course,
         loc: draft.loc,
         dateIso: draft.dateIso,
-        venue: draft.venue,
         pars: draft.pars,
         scores: draft.scores,
         active: draft.active,
@@ -234,7 +225,6 @@ function AddRoundInner() {
       course: draft.course.trim() || "Untitled course",
       loc: draft.loc.trim(),
       date: formatDate(draft.dateIso),
-      venue: draft.venue,
       pars: draft.pars,
       holes: draft.scores as number[],
       score: totalScore,
@@ -318,22 +308,8 @@ function AddRoundInner() {
         <div style={{ fontSize: 15, fontWeight: 600 }}>
           {draft.editingId ? "Edit round" : "New round"}
         </div>
-        <button
-          onClick={onSave}
-          disabled={!complete}
-          style={{
-            border: "none",
-            background: "transparent",
-            cursor: complete ? "pointer" : "default",
-            color: complete ? t.accent : t.text3,
-            fontFamily: "inherit",
-            fontSize: 15,
-            fontWeight: 600,
-            padding: "8px 10px",
-          }}
-        >
-          Save
-        </button>
+        {/* Placeholder so title stays centered where the Save button used to be. */}
+        <div style={{ width: 62 }} />
       </div>
 
       {resumed && !draft.editingId && (
@@ -390,9 +366,7 @@ function AddRoundInner() {
           onChange={(e) =>
             setDraft((d) => ({ ...d, course: e.target.value }))
           }
-          placeholder={
-            draft.venue === "sim" ? "Facility · sim course" : "Course name"
-          }
+          placeholder="Course name"
           style={{
             width: "100%",
             border: "none",
@@ -439,32 +413,9 @@ function AddRoundInner() {
         )}
       </div>
 
-      <div style={{ padding: "14px 20px 4px" }}>
-        <div
-          style={{
-            fontSize: 11,
-            textTransform: "uppercase",
-            letterSpacing: 0.6,
-            color: t.text3,
-            fontWeight: 600,
-            marginBottom: 8,
-          }}
-        >
-          Venue
-        </div>
-        <SegmentedControl<Venue>
-          value={draft.venue}
-          onChange={(v) => setDraft((d) => ({ ...d, venue: v }))}
-          items={[
-            { id: "outside", label: "Outside" },
-            { id: "sim", label: "Sim" },
-          ]}
-        />
-      </div>
-
       <div
         style={{
-          padding: "8px 20px 8px",
+          padding: "14px 20px 8px",
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
           gap: 16,
@@ -481,16 +432,14 @@ function AddRoundInner() {
               marginBottom: 8,
             }}
           >
-            {draft.venue === "sim" ? "Facility" : "Location"}
+            Location
           </div>
           <input
             value={draft.loc}
             onChange={(e) =>
               setDraft((d) => ({ ...d, loc: e.target.value }))
             }
-            placeholder={
-              draft.venue === "sim" ? "Facility, city" : "City, state"
-            }
+            placeholder="City, state"
             style={{
               width: "100%",
               border: "none",
@@ -857,10 +806,44 @@ function AddRoundInner() {
         )}
       </div>
 
-      <div style={{ padding: "0 16px 40px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "0 16px 40px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <button
+          onClick={onSave}
+          disabled={!complete}
+          style={{
+            width: "100%",
+            height: 52,
+            borderRadius: 14,
+            border: "none",
+            background: complete ? t.accent : t.chip,
+            color: complete ? "#fff" : t.text3,
+            cursor: complete ? "pointer" : "default",
+            fontFamily: "inherit",
+            fontSize: 16,
+            fontWeight: 700,
+            letterSpacing: -0.1,
+            boxShadow: complete ? t.elev : "none",
+            transition: "background 140ms ease, color 140ms ease",
+          }}
+        >
+          {complete
+            ? draft.editingId
+              ? "Save changes"
+              : "Save round"
+            : `Save (${draft.scores.filter((s) => s != null).length}/18 entered)`}
+        </button>
         <button
           onClick={onDeleteOrDiscard}
           style={{
+            width: "100%",
+            height: 44,
             border: `1px solid ${confirmDelete ? t.danger : t.hairline}`,
             background: confirmDelete ? t.danger : "transparent",
             color: confirmDelete ? "#fff" : t.danger,
@@ -868,10 +851,10 @@ function AddRoundInner() {
             fontFamily: "inherit",
             fontSize: 14,
             fontWeight: 600,
-            padding: "10px 16px",
-            borderRadius: 10,
+            borderRadius: 12,
             display: "inline-flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: 6,
             transition: "background 140ms ease, color 140ms ease",
           }}

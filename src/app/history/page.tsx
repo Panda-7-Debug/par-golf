@@ -3,18 +3,69 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ParScreen } from "@/components/ParScreen";
-import {
-  ParHeader,
-  ParToPar,
-  SegmentedControl,
-  VenueBadge,
-} from "@/components/ParPrimitives";
+import { ParHeader, ParToPar } from "@/components/ParPrimitives";
 import { IconChevronRight, IconFlag, IconSearch } from "@/components/icons";
 import { useTheme } from "@/components/ThemeProvider";
 import { useRounds } from "@/lib/hooks/useRounds";
-import { venueCounts } from "@/lib/stats";
+import { bestAchievement, type Achievement } from "@/lib/stats";
 import { monthGroup } from "@/lib/format";
-import type { Round, Venue } from "@/types";
+import type { Round } from "@/types";
+
+function AchievementBadge({
+  kind,
+  count,
+}: {
+  kind: Achievement;
+  count: number;
+}) {
+  const t = useTheme();
+  if (!kind || count === 0) return null;
+  const label =
+    kind === "ace"
+      ? count === 1
+        ? "Ace"
+        : `${count} aces`
+      : kind === "eagle"
+        ? count === 1
+          ? "Eagle"
+          : `${count} eagles`
+        : count === 1
+          ? "Birdie"
+          : `${count} birdies`;
+  const isAce = kind === "ace";
+  const isEagle = kind === "eagle";
+  const bg = isAce
+    ? "#D4AF37"
+    : isEagle
+      ? t.accent
+      : t.accentSoft;
+  const color = isAce || isEagle ? "#fff" : t.accent;
+  const border = kind === "birdie" ? `1px solid ${t.accent}` : "none";
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "2px 7px",
+        borderRadius: 999,
+        background: bg,
+        color,
+        border,
+        fontSize: 9.5,
+        fontWeight: 700,
+        letterSpacing: 0.4,
+        textTransform: "uppercase",
+        lineHeight: 1,
+        flexShrink: 0,
+        boxShadow: isAce
+          ? "0 0 0 1px rgba(212,175,55,0.35), 0 0 4px rgba(212,175,55,0.4)"
+          : "none",
+      }}
+    >
+      {label}
+    </span>
+  );
+}
 
 function SearchField({
   value,
@@ -108,7 +159,10 @@ function HistoryRow({
           >
             {round.course}
           </span>
-          <VenueBadge venue={round.venue} size="xs" />
+          {(() => {
+            const a = bestAchievement(round);
+            return <AchievementBadge kind={a.kind} count={a.count} />;
+          })()}
         </div>
         <div
           style={{
@@ -150,16 +204,12 @@ export default function HistoryPage() {
   const t = useTheme();
   const router = useRouter();
   const { rounds } = useRounds();
-  const [venueFilter, setVenueFilter] = useState<Venue | "all">("all");
   const [query, setQuery] = useState("");
-  const counts = venueCounts(rounds);
   const empty = rounds.length === 0;
 
-  const filtered = rounds
-    .filter((r) => venueFilter === "all" || r.venue === venueFilter)
-    .filter((r) =>
-      r.course.toLowerCase().includes(query.trim().toLowerCase()),
-    );
+  const filtered = rounds.filter((r) =>
+    r.course.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   const groups: Record<string, Round[]> = {};
   filtered.forEach((r) => {
@@ -174,25 +224,10 @@ export default function HistoryPage() {
         subtitle={
           empty
             ? ""
-            : `${counts.all} round${counts.all === 1 ? "" : "s"} · ${counts.outside} out · ${counts.sim} sim`
+            : `${rounds.length} round${rounds.length === 1 ? "" : "s"}`
         }
       />
-      {!empty && (
-        <>
-          <div style={{ padding: "0 20px 10px" }}>
-            <SegmentedControl<Venue | "all">
-              value={venueFilter}
-              onChange={setVenueFilter}
-              items={[
-                { id: "all", label: "All", count: counts.all },
-                { id: "outside", label: "Outside", count: counts.outside },
-                { id: "sim", label: "Sim", count: counts.sim },
-              ]}
-            />
-          </div>
-          <SearchField value={query} onChange={setQuery} />
-        </>
-      )}
+      {!empty && <SearchField value={query} onChange={setQuery} />}
 
       {empty ? (
         <div style={{ padding: "48px 28px", textAlign: "center" }}>

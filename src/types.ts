@@ -1,16 +1,16 @@
-export type Venue = "outside" | "sim";
-
 export interface Round {
   id: string;
   course: string;
   loc: string;
   date: string;
-  venue: Venue;
   pars: number[];
   holes: number[];
   score: number;
   par: number;
   createdAt: number;
+  /** Legacy field from earlier versions. New rounds never set it; kept
+   *  optional so old exports import without loss. */
+  venue?: string;
 }
 
 export interface Club {
@@ -54,7 +54,6 @@ export interface RoundDraft {
   course: string;
   loc: string;
   dateIso: string;
-  venue: Venue;
   pars: number[];
   scores: (number | null)[];
   active: number;
