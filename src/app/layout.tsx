@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DeviceFrame } from "@/components/DeviceFrame";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { Toast } from "@/components/Toast";
 
 export const metadata: Metadata = {
   title: "Par",
@@ -45,7 +46,10 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <DeviceFrame>{children}</DeviceFrame>
+          <DeviceFrame>
+            {children}
+            <Toast />
+          </DeviceFrame>
         </ThemeProvider>
         <ServiceWorkerRegister />
       </body>

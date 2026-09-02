@@ -79,6 +79,12 @@ export function ParScreen({
             left: 0,
             right: 0,
             background: t.bg,
+            zIndex: 10,
+            // Force the tab bar onto its own compositor layer so iOS momentum
+            // scrolling can't briefly paint scroll content on top of it.
+            transform: "translateZ(0)",
+            willChange: "transform",
+            isolation: "isolate",
           }}
         >
           <ParTabBar current={tab} />

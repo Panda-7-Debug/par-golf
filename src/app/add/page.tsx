@@ -16,6 +16,7 @@ import { db, STANDARD_PARS } from "@/lib/db";
 import { useRounds } from "@/lib/hooks/useRounds";
 import { useDraft, isDraftMeaningful } from "@/lib/hooks/useDraft";
 import { formatDate, todayIso } from "@/lib/format";
+import { IconTrash } from "@/components/icons";
 import type { Round, Venue } from "@/types";
 
 interface DraftState {
@@ -47,7 +48,8 @@ function AddRoundInner() {
   const router = useRouter();
   const params = useSearchParams();
   const editId = params.get("edit");
-  const { addRound, updateRound } = useRounds();
+  const { addRound, updateRound, deleteRound } = useRounds();
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Recently-used course names for suggestions
   const recentCourses = useLiveQuery(async () => {
@@ -240,17 +242,34 @@ function AddRoundInner() {
     };
     if (draft.editingId) {
       await updateRound(draft.editingId, payload);
-      router.push(`/history/${draft.editingId}`);
+      router.push(`/history/${draft.editingId}?toast=round-updated`);
     } else {
-      const saved = await addRound(payload);
+      await addRound(payload);
       await clearDraft();
-      router.push(`/history/${saved.id}`);
+      router.push("/?toast=round-added");
     }
   };
 
   const onCancel = () => {
     if (draft.editingId) router.push(`/history/${draft.editingId}`);
     else router.push("/");
+  };
+
+  const onDeleteOrDiscard = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      // Auto-reset the confirmation state after a moment so a stale tap
+      // doesn't accidentally delete later.
+      setTimeout(() => setConfirmDelete(false), 4000);
+      return;
+    }
+    if (draft.editingId) {
+      await deleteRound(draft.editingId);
+      router.push("/history?toast=round-deleted");
+    } else {
+      await clearDraft();
+      router.push("/?toast=draft-discarded");
+    }
   };
 
   if (!loaded) {
@@ -836,6 +855,34 @@ function AddRoundInner() {
             Progress autosaves — close and come back any time
           </>
         )}
+      </div>
+
+      <div style={{ padding: "0 16px 40px", textAlign: "center" }}>
+        <button
+          onClick={onDeleteOrDiscard}
+          style={{
+            border: `1px solid ${confirmDelete ? t.danger : t.hairline}`,
+            background: confirmDelete ? t.danger : "transparent",
+            color: confirmDelete ? "#fff" : t.danger,
+            cursor: "pointer",
+            fontFamily: "inherit",
+            fontSize: 14,
+            fontWeight: 600,
+            padding: "10px 16px",
+            borderRadius: 10,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            transition: "background 140ms ease, color 140ms ease",
+          }}
+        >
+          <IconTrash size={16} />
+          {confirmDelete
+            ? "Tap again to confirm"
+            : draft.editingId
+              ? "Delete round"
+              : "Discard round"}
+        </button>
       </div>
     </ParScreen>
   );

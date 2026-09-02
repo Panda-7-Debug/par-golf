@@ -29,6 +29,9 @@ export function ParTabBar({ current }: { current: TabId | null }) {
       style={{
         borderTop: `1px solid ${t.hairline}`,
         background: t.bg,
+        // Belt-and-suspenders: an inset shadow on the top edge covers any
+        // sub-pixel gap iOS might leave between the scroll area and the bar.
+        boxShadow: `inset 0 1px 0 ${t.bg}`,
         paddingTop: 8,
         // Respect the iOS home indicator: contents sit above the safe-area
         // inset, the bar's bg extends all the way to the screen bottom.
@@ -36,6 +39,7 @@ export function ParTabBar({ current }: { current: TabId | null }) {
         display: "flex",
         justifyContent: "space-around",
         flexShrink: 0,
+        position: "relative",
       }}
     >
       {items.map((it) => {
