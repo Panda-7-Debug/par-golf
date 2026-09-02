@@ -45,19 +45,23 @@ function AddRoundInner() {
   const { addRound, updateRound, deleteRound } = useRounds();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Recently-used course names for suggestions
+  // Recently-used course + most-recent location for each — so tapping a
+  // suggestion chip auto-fills both. Typing the course by hand doesn't
+  // touch the location field.
   const recentCourses = useLiveQuery(async () => {
     const rounds = await db.rounds.toArray();
-    const seen = new Map<string, number>();
+    const seen = new Map<string, { loc: string; createdAt: number }>();
     rounds.forEach((r) => {
       const k = r.course.trim();
       if (!k) return;
-      const prev = seen.get(k) ?? 0;
-      if (r.createdAt > prev) seen.set(k, r.createdAt);
+      const prev = seen.get(k);
+      if (!prev || r.createdAt > prev.createdAt) {
+        seen.set(k, { loc: r.loc, createdAt: r.createdAt });
+      }
     });
     return Array.from(seen.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([k]) => k)
+      .sort((a, b) => b[1].createdAt - a[1].createdAt)
+      .map(([course, v]) => ({ course, loc: v.loc }))
       .slice(0, 5);
   }, []);
 
@@ -390,10 +394,18 @@ function AddRoundInner() {
               flexWrap: "wrap",
             }}
           >
-            {recentCourses.map((n) => (
+            {recentCourses.map((c) => (
               <button
-                key={n}
-                onClick={() => setDraft((d) => ({ ...d, course: n }))}
+                key={c.course}
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    course: c.course,
+                    // Only fill loc if we know one and the field is empty —
+                    // don't overwrite anything the user has already typed.
+                    loc: d.loc || c.loc || "",
+                  }))
+                }
                 style={{
                   fontSize: 12,
                   padding: "5px 10px",
@@ -406,7 +418,7 @@ function AddRoundInner() {
                   fontFamily: "inherit",
                 }}
               >
-                {n}
+                {c.course}
               </button>
             ))}
           </div>
