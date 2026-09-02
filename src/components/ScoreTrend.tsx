@@ -9,7 +9,6 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  Dot,
   type DotProps,
 } from "recharts";
 import { useTheme } from "@/components/ThemeProvider";
@@ -51,7 +50,7 @@ function CustomDot(props: ActiveDotProps) {
   );
 }
 
-export function ScoreTrend({ scores, pars, height = 110 }: Props) {
+export function ScoreTrend({ scores, pars, height = 140 }: Props) {
   const t = useTheme();
   const [hover, setHover] = useState<number | null>(null);
   const data: Point[] = scores.map((s, i) => ({ i, score: s }));
@@ -64,7 +63,8 @@ export function ScoreTrend({ scores, pars, height = 110 }: Props) {
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart
           data={data}
-          margin={{ top: 16, right: 12, bottom: 16, left: 12 }}
+          // Extra bottom margin to make room for the score tick labels.
+          margin={{ top: 16, right: 12, bottom: 28, left: 12 }}
           onMouseMove={(state) => {
             const idx = (state as { activeTooltipIndex?: number })
               .activeTooltipIndex;
@@ -72,7 +72,23 @@ export function ScoreTrend({ scores, pars, height = 110 }: Props) {
           }}
           onMouseLeave={() => setHover(null)}
         >
-          <XAxis dataKey="i" hide domain={[0, scores.length - 1]} type="number" />
+          <XAxis
+            dataKey="i"
+            domain={[0, Math.max(scores.length - 1, 0.0001)]}
+            type="number"
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            ticks={data.map((d) => d.i)}
+            tickFormatter={(i: number) => String(scores[i] ?? "")}
+            tick={{
+              fill: t.text2,
+              fontSize: 11,
+              fontWeight: 600,
+              fontFamily: "inherit",
+            }}
+            tickMargin={8}
+          />
           <YAxis hide domain={[min, max]} />
           <ReferenceLine
             y={avgPar}
