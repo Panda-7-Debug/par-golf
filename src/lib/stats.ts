@@ -13,7 +13,13 @@ export interface DashboardStats {
   yearCount: number;
   scores: number[];
   pars: number[];
+  /** Rolling avg of score-to-par over the last up to 20 rounds — the
+   *  handicap-style number shown on the dashboard. */
+  handicap: number;
+  handicapCount: number;
 }
+
+export const HANDICAP_WINDOW = 20;
 
 export function computeStats(allRounds: Round[]): DashboardStats {
   const last = allRounds[0] ?? null;
@@ -45,6 +51,15 @@ export function computeStats(allRounds: Round[]): DashboardStats {
     return !Number.isNaN(d.getTime()) && d.getFullYear() === year;
   }).length;
 
+  // Handicap-ish: rolling avg of score-to-par across the last up to 20 rounds.
+  const handicapWindow = allRounds.slice(0, HANDICAP_WINDOW);
+  const handicapCount = handicapWindow.length;
+  const handicap =
+    handicapCount > 0
+      ? handicapWindow.reduce((a, r) => a + (r.score - r.par), 0) /
+        handicapCount
+      : 0;
+
   const reversed = [...recent].reverse();
   return {
     last,
@@ -58,6 +73,8 @@ export function computeStats(allRounds: Round[]): DashboardStats {
     yearCount,
     scores: reversed.map((r) => r.score),
     pars: reversed.map((r) => r.par),
+    handicap,
+    handicapCount,
   };
 }
 

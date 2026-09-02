@@ -16,7 +16,11 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useRounds } from "@/lib/hooks/useRounds";
 import { useSettings } from "@/lib/hooks/useSettings";
 import { useDraft, isDraftMeaningful } from "@/lib/hooks/useDraft";
-import { computeBreakdown, computeStats } from "@/lib/stats";
+import {
+  computeBreakdown,
+  computeStats,
+  HANDICAP_WINDOW,
+} from "@/lib/stats";
 import { formatDayDate } from "@/lib/format";
 
 export default function DashboardPage() {
@@ -322,11 +326,14 @@ export default function DashboardPage() {
           <div
             style={{
               padding: "0 20px 12px",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 12,
             }}
           >
             <ParCard style={{ padding: 16 }}>
               <ParStat
-                label="All-time average"
+                label="All-time avg"
                 value={
                   stats.allTimeCount > 0
                     ? stats.allTimeAvg.toFixed(1)
@@ -334,8 +341,23 @@ export default function DashboardPage() {
                 }
                 sub={
                   stats.allTimeCount > 0
-                    ? `Typically ${stats.allTimeAvgToPar >= 0 ? "+" : ""}${stats.allTimeAvgToPar.toFixed(1)} · ${stats.allTimeCount} round${stats.allTimeCount === 1 ? "" : "s"}`
+                    ? `${stats.allTimeAvgToPar >= 0 ? "+" : ""}${stats.allTimeAvgToPar.toFixed(1)} · ${stats.allTimeCount} rd`
                     : ""
+                }
+              />
+            </ParCard>
+            <ParCard style={{ padding: 16 }}>
+              <ParStat
+                label="Handicap"
+                value={
+                  stats.handicapCount > 0
+                    ? `${stats.handicap >= 0 ? "+" : ""}${stats.handicap.toFixed(1)}`
+                    : "—"
+                }
+                sub={
+                  stats.handicapCount > 0
+                    ? `${stats.handicapCount}/${HANDICAP_WINDOW} rounds`
+                    : "avg over par"
                 }
               />
             </ParCard>
