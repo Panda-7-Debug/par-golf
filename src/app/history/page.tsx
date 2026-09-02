@@ -110,11 +110,38 @@ function SearchField({
   );
 }
 
+function BestBadge() {
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "2px 7px",
+        borderRadius: 999,
+        background: "#D4AF37",
+        color: "#fff",
+        fontSize: 9.5,
+        fontWeight: 700,
+        letterSpacing: 0.4,
+        textTransform: "uppercase",
+        lineHeight: 1,
+        flexShrink: 0,
+        boxShadow:
+          "0 0 0 1px rgba(212,175,55,0.35), 0 0 4px rgba(212,175,55,0.4)",
+      }}
+    >
+      Best
+    </span>
+  );
+}
+
 function HistoryRow({
   round,
+  isBest,
   onClick,
 }: {
   round: Round;
+  isBest: boolean;
   onClick: () => void;
 }) {
   const t = useTheme();
@@ -159,6 +186,7 @@ function HistoryRow({
           >
             {round.course}
           </span>
+          {isBest && <BestBadge />}
           {(() => {
             const a = bestAchievement(round);
             return <AchievementBadge kind={a.kind} count={a.count} />;
@@ -227,6 +255,13 @@ export default function HistoryPage() {
   const filtered = rounds.filter((r) =>
     r.course.toLowerCase().includes(query.trim().toLowerCase()),
   );
+
+  // Lowest score-to-par wins; on ties the most recent round takes it
+  // (rounds are already sorted newest-first and sort() is stable).
+  const bestRoundId =
+    [...rounds].sort(
+      (a, b) => a.score - a.par - (b.score - b.par),
+    )[0]?.id ?? null;
 
   const groups: Record<string, Round[]> = {};
   filtered.forEach((r) => {
@@ -324,6 +359,7 @@ export default function HistoryPage() {
                 <HistoryRow
                   key={r.id}
                   round={r}
+                  isBest={r.id === bestRoundId}
                   onClick={() => router.push(`/history/${r.id}`)}
                 />
               ))}

@@ -10,6 +10,7 @@ import { ScoreMark } from "@/components/ScoreMark";
 import { useTheme } from "@/components/ThemeProvider";
 import { db } from "@/lib/db";
 import { useRounds } from "@/lib/hooks/useRounds";
+import { computeBreakdown } from "@/lib/stats";
 
 export default function RoundDetailPage() {
   const t = useTheme();
@@ -338,46 +339,78 @@ export default function RoundDetailPage() {
         </div>
       ))}
 
-      <div
-        style={{
-          margin: "0 20px 24px",
-          padding: "12px 14px",
-          borderRadius: 10,
-          background: t.surface2,
-          display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
-          gap: 6,
-          fontSize: 10,
-          color: t.text2,
-        }}
-      >
-        {[
-          { label: "Ace", score: 1, par: 3 },
-          { label: "Eagle", score: 2, par: 4 },
-          { label: "Birdie", score: 3, par: 4 },
-          { label: "Par", score: 4, par: 4 },
-          { label: "Bogey", score: 5, par: 4 },
-          { label: "Double", score: 6, par: 4 },
-          { label: "Triple+", score: 7, par: 4 },
-        ].map((item) => (
+      {(() => {
+        const b = computeBreakdown([round]);
+        const cells = [
+          { label: "Ace", score: 1, par: 3, count: b.ace },
+          { label: "Eagle", score: 2, par: 4, count: b.eagle },
+          { label: "Birdie", score: 3, par: 4, count: b.birdie },
+          { label: "Par", score: 4, par: 4, count: b.par },
+          { label: "Bogey", score: 5, par: 4, count: b.bogey },
+          { label: "Double", score: 6, par: 4, count: b.double },
+          { label: "Triple+", score: 7, par: 4, count: b.triplePlus },
+        ];
+        return (
           <div
-            key={item.label}
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
+              margin: "0 20px 24px",
+              padding: "14px 10px 12px",
+              borderRadius: 10,
+              background: t.surface2,
+              display: "grid",
+              gridTemplateColumns: "repeat(7, 1fr)",
               gap: 4,
+              color: t.text2,
             }}
           >
-            <div style={{ width: 24, height: 24 }}>
-              <ScoreMark score={item.score} par={item.par} fontSize={11} />
-            </div>
-            <div style={{ fontWeight: 500, letterSpacing: 0.2 }}>
-              {item.label}
-            </div>
+            {cells.map((item) => {
+              const hasAny = item.count > 0;
+              return (
+                <div
+                  key={item.label}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 3,
+                    opacity: hasAny ? 1 : 0.4,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 700,
+                      fontVariantNumeric: "tabular-nums",
+                      letterSpacing: -0.2,
+                      color: hasAny ? t.text : t.text3,
+                      lineHeight: 1,
+                    }}
+                  >
+                    {item.count}
+                  </div>
+                  <div style={{ width: 22, height: 22 }}>
+                    <ScoreMark
+                      score={item.score}
+                      par={item.par}
+                      fontSize={10}
+                      dim={!hasAny}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: 500,
+                      letterSpacing: 0.2,
+                    }}
+                  >
+                    {item.label}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
-      </div>
+        );
+      })()}
 
       <div style={{ padding: "0 20px 32px", textAlign: "center" }}>
         <button
